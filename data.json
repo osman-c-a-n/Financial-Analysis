@@ -1,0 +1,246 @@
+{
+  "schema_version": 2,
+  "source": "TÜİK / TCMB EVDS3 (Başlangıç Paketi - İlk Actions çalışmasında canlı EVDS3 ile senkronize olur)",
+  "updated_at": "2026-11-30T08:00:00+03:00",
+  "latest_month": "2026-10",
+  "months": [
+    {
+      "code": "2024-01",
+      "label": "01-2024 (Ocak)",
+      "rate": 6.7,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-02",
+      "label": "02-2024 (Şubat)",
+      "rate": 4.53,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-03",
+      "label": "03-2024 (Mart)",
+      "rate": 3.16,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-04",
+      "label": "04-2024 (Nisan)",
+      "rate": 3.18,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-05",
+      "label": "05-2024 (Mayıs)",
+      "rate": 3.37,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-06",
+      "label": "06-2024 (Haziran)",
+      "rate": 1.64,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-07",
+      "label": "07-2024 (Temmuz)",
+      "rate": 3.23,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-08",
+      "label": "08-2024 (Ağustos)",
+      "rate": 2.47,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-09",
+      "label": "09-2024 (Eylül)",
+      "rate": 2.97,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-10",
+      "label": "10-2024 (Ekim)",
+      "rate": 2.88,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-11",
+      "label": "11-2024 (Kasım)",
+      "rate": 2.24,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2024-12",
+      "label": "12-2024 (Aralık)",
+      "rate": 1.03,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-01",
+      "label": "01-2025 (Ocak)",
+      "rate": 5.03,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-02",
+      "label": "02-2025 (Şubat)",
+      "rate": 2.27,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-03",
+      "label": "03-2025 (Mart)",
+      "rate": 2.46,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-04",
+      "label": "04-2025 (Nisan)",
+      "rate": 3.0,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-05",
+      "label": "05-2025 (Mayıs)",
+      "rate": 1.53,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-06",
+      "label": "06-2025 (Haziran)",
+      "rate": 1.37,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-07",
+      "label": "07-2025 (Temmuz)",
+      "rate": 2.06,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-08",
+      "label": "08-2025 (Ağustos)",
+      "rate": 2.04,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-09",
+      "label": "09-2025 (Eylül)",
+      "rate": 2.97,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-10",
+      "label": "10-2025 (Ekim)",
+      "rate": 2.55,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-11",
+      "label": "11-2025 (Kasım)",
+      "rate": 1.87,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2025-12",
+      "label": "12-2025 (Aralık)",
+      "rate": 0.89,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-01",
+      "label": "01-2026 (Ocak)",
+      "rate": 4.84,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-02",
+      "label": "02-2026 (Şubat)",
+      "rate": 2.96,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-03",
+      "label": "03-2026 (Mart)",
+      "rate": 1.94,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-04",
+      "label": "04-2026 (Nisan)",
+      "rate": 4.18,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-05",
+      "label": "05-2026 (Mayıs)",
+      "rate": 1.71,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-06",
+      "label": "06-2026 (Haziran)",
+      "rate": 0.99,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-07",
+      "label": "07-2026 (Temmuz)",
+      "rate": 1.78,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-08",
+      "label": "08-2026 (Ağustos)",
+      "rate": 1.84,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-09",
+      "label": "09-2026 (Eylül)",
+      "rate": 1.84,
+      "usd": null,
+      "eur": null
+    },
+    {
+      "code": "2026-10",
+      "label": "10-2026 (Ekim)",
+      "rate": 2.58,
+      "usd": null,
+      "eur": null
+    }
+  ]
+}
