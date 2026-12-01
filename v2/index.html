@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finansal Reel Analiz v2 · TCMB TÜFE, TEFAS/BEFAS Fon & Vadeli Mevduat</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0e;
+      --surface-2: #141418;
+      --surface-3: #1c1c22;
+      --border: #232329;
+      --border-strong: #32323c;
+      --text: #f5f5f7;
+      --text-sec: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.14);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.13);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.13);
+      --amber: #ff9f0a;
+      --amber-soft: rgba(255, 159, 10, 0.13);
+      --purple: #bf5af2;
+      --cyan: #64d2ff;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --chart-tick: #8e8e93;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #f9f9fb;
+      --surface-3: #efeff4;
+      --border: #e5e5ea;
+      --border-strong: #d1d1d6;
+      --text: #1d1d1f;
+      --text-sec: #515154;
+      --text-muted: #86868b;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.10);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --purple: #7c3aed;
+      --cyan: #0284c7;
+      --chart-grid: rgba(0, 0, 0, 0.06);
+      --chart-tick: #6e6e73;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 64px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ver-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+    }
+
+    .brand p { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .calendar-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+    }
+    .calendar-banner strong { color: var(--text); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sec); margin-bottom: 6px; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .tip { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-3); border-color: var(--text-muted); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-danger { color: var(--red); border-color: rgba(255,69,58,0.35); background: var(--red-soft); }
+    .btn-danger:hover { background: rgba(255,69,58,0.22); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat.accent { background: var(--accent-soft); border-color: rgba(10,132,255,0.35); }
+    .stat.green { background: var(--green-soft); border-color: rgba(48,209,88,0.35); }
+    .stat.red { background: var(--red-soft); border-color: rgba(255,69,58,0.35); }
+    .stat.amber { background: var(--amber-soft); border-color: rgba(255,159,10,0.35); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+    .stat-val { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .c-green { color: var(--green) !important; }
+    .c-red { color: var(--red) !important; }
+    .c-accent { color: var(--accent) !important; }
+    .c-amber { color: var(--amber) !important; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 9px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th {
+      background: var(--surface-2);
+      color: var(--text-sec);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    tr:last-child td { border-bottom: none; }
+    td input, td select { padding: 6px 8px; font-size: 12.5px; min-width: 78px; }
+    .num { text-align: right; }
+
+    .drawer { display: none; margin-bottom: 18px; }
+    .drawer.open { display: block; }
+
+    .chart-wrap { position: relative; width: 100%; height: 350px; margin-top: 14px; }
+
+    .switch-row { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-sec); cursor: pointer; }
+    .switch-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .raise-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .raise-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .raise-chip button { background: none; border: none; color: var(--red); cursor: pointer; font-weight: 700; }
+
+    .personal-cpi-box, .fund-picker-bar, .screener-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .personal-cpi-box, .screener-box { display: none; border-style: dashed; border-color: var(--border-strong); }
+    .personal-cpi-box.open, .screener-box.open { display: block; }
+
+    .fund-picker-grid {
+      display: grid;
+      grid-template-columns: 160px 180px 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 820px) {
+      .fund-picker-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .mode-badge.auto {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(48, 209, 88, 0.35);
+    }
+    .mode-badge.manual {
+      background: var(--surface-3);
+      color: var(--text-sec);
+      border-color: var(--border-strong);
+    }
+    .sub-price {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .header-actions, .drawer, .btn, .pill-group, .no-print, .fund-picker-bar, .screener-box { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>Finansal Reel Analiz Paneli <span class="ver-tag">v2</span></h1>
+      <p>TCMB TÜFE · Otomatik TEFAS/BEFAS Fonlar · Vadeli Mevduat & Maaş Alım Gücü</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-sm" href="../" title="Eski v1 sürümüne dön">v1</a>
+      <span class="status-pill" id="dataStatusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="dataStatusText">TÜFE yükleniyor...</span>
+      </span>
+      <span class="status-pill" id="fundsStatusPill">
+        <span class="dot warn" id="fundsDot"></span>
+        <span id="fundsStatusText">Fonlar yükleniyor...</span>
+      </span>
+      <button class="btn btn-sm" onclick="toggleDrawer('dataDrawer')">Veri & Ayarlar</button>
+      <button class="btn btn-sm" onclick="exportCSV()">CSV Rapor</button>
+      <button class="btn btn-sm" onclick="window.print()">PDF / Yazdır</button>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Açık Mod</button>
+    </div>
+  </header>
+
+  <div class="calendar-banner">
+    <div id="calendarLeft">Takvim hesaplanıyor...</div>
+    <div id="calendarRight" style="color: var(--text-muted);"></div>
+  </div>
+
+  <!-- Veri Yönetimi & Ayar Çekmecesi -->
+  <div class="card drawer" id="dataDrawer">
+    <div class="card-header">
+      <div class="card-title">Otomatik Veri Kaynakları, Aylık Tablo & Yedekleme</div>
+      <button class="btn btn-sm" onclick="toggleDrawer('dataDrawer')">Kapat</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="form-group">
+          <label for="remoteJsonUrl">TCMB TÜFE data.json URL:</label>
+          <input type="text" id="remoteJsonUrl" placeholder="../data.json">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="fundsJsonUrl">TEFAS/BEFAS funds_data.json URL:</label>
+          <input type="text" id="fundsJsonUrl" placeholder="./funds_data.json">
+          <div class="tip">GitHub Pages üzerinde varsayılan yollar otomatik çalışır; v1'deki data.json dosyasını ortak kullanır.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Veri İşlemleri:</label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="syncAllSources(true)">Tüm Verileri Yenile</button>
+          <button class="btn btn-sm" onclick="openAddMonthPrompt()">+ Manuel Ay Ekle/Düzenle</button>
+          <button class="btn btn-sm" onclick="exportBackupJSON()">JSON Yedek Al</button>
+          <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">JSON Yükle</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">v2 Ayarlarını Sıfırla</button>
+        </div>
+        <div id="syncMsg" class="tip" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <details style="margin-top:12px;">
+      <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--accent);">Kayıtlı Aylık TÜFE & Kur Verilerini Görüntüle / Düzenle</summary>
+      <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Dönem</th>
+              <th class="num">Aylık TÜFE (%)</th>
+              <th class="num">USD/TRY Ort.</th>
+              <th class="num">EUR/TRY Ort.</th>
+              <th class="num">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="dbTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <!-- 1. DÖNEM VE ENFLASYON ANALİZİ -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">1. Dönem & Enflasyon Analizi</div>
+      <div class="pill-group" id="presetPills">
+        <button class="pill active" data-preset="ytd" onclick="setPreset('ytd', this)">Yıl Başı (YTD)</button>
+        <button class="pill" data-preset="last3" onclick="setPreset('last3', this)">Son 3 Ay</button>
+        <button class="pill" data-preset="last6" onclick="setPreset('last6', this)">Son 6 Ay</button>
+        <button class="pill" data-preset="last12" onclick="setPreset('last12', this)">Son 12 Ay</button>
+        <button class="pill" data-preset="all" onclick="setPreset('all', this)">Tüm Veri</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="startMonth">Başlangıç Ayı</label>
+        <select id="startMonth" onchange="onPeriodManualChange()"></select>
+      </div>
+      <div class="form-group">
+        <label for="endMonth">Bitiş Ayı</label>
+        <select id="endMonth" onchange="onPeriodManualChange()"></select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label class="switch-row">
+        <input type="checkbox" id="usePersonalCpi" onchange="togglePersonalCpi()">
+        <span>Resmi TÜFE yerine <strong>Kişisel Enflasyon Çarpanı</strong> uygula (kendi harcama sepetin için)</span>
+      </label>
+      <div class="personal-cpi-box" id="personalCpiBox">
+        <div class="grid-3">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="personalCpiFactor">Kişisel Enflasyon Katsayısı (Örn: 1.25 = TÜFE'nin %25 üstü)</label>
+            <input type="number" id="personalCpiFactor" value="1.20" step="0.05" min="0.1" max="5" oninput="recalc()">
+          </div>
+          <div class="stat" style="padding:10px 14px;">
+            <div class="stat-label">Resmi Bileşik TÜFE</div>
+            <div class="stat-val" style="font-size:17px;" id="officialCpiMini">%0.00</div>
+          </div>
+          <div class="stat amber" style="padding:10px 14px;">
+            <div class="stat-label">Hesaba Katılan Kişisel Enflasyon</div>
+            <div class="stat-val c-amber" style="font-size:17px;" id="personalCpiMini">%0.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat accent">
+        <div class="stat-label" id="cumInfLabel">Bileşik Kümülatif Enflasyon</div>
+        <div class="stat-val c-accent" id="cumulativeInflation">%0.00</div>
+        <div class="stat-sub" id="compoundMultiplier">Çarpan: 1.0000x</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Yıllıklandırılmış Tempo</div>
+        <div class="stat-val" id="annualizedInflation">%0.00</div>
+        <div class="stat-sub" id="monthlyAvgInflation">Aylık ort: %0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Aritmetik Toplam</div>
+        <div class="stat-val" id="arithmeticInflation">%0.00</div>
+        <div class="stat-sub">Bileşik olmayan düz toplam</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Seçili Dönem</div>
+        <div class="stat-val" id="periodLength">0 Ay</div>
+        <div class="stat-sub" id="periodLabel">-</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAAŞ ERİMESİ, ARA ZAMLAR VE DÖVİZ KARŞILIĞI -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">2. Maaş Erimesi, Ara Zamlar & Döviz Karşılığı</div>
+      <button class="btn btn-sm no-print" onclick="addRaisePoint()">+ Dönem İçi Ara Zam Ekle</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="startSalary">Başlangıç Net Maaşı (TL)</label>
+        <input type="number" id="startSalary" value="55000" min="0" step="500" oninput="recalc()">
+      </div>
+      <div class="form-group">
+        <label for="endSalary">Dönem Sonu / Mevcut Net Maaş (TL)</label>
+        <input type="number" id="endSalary" value="55000" min="0" step="500" oninput="recalc()">
+        <div class="tip">Ara zam noktası eklerseniz dönem sonu maaşı son zamma göre de takip edilir.</div>
+      </div>
+    </div>
+
+    <div id="raiseListContainer" class="raise-list"></div>
+
+    <div class="grid-4" style="margin-top:14px;">
+      <div class="stat red" id="salaryLossBox">
+        <div class="stat-label">Reel Alım Gücü Değişimi</div>
+        <div class="stat-val c-red" id="salaryRealChange">-%0.00</div>
+        <div class="stat-sub" id="salaryRealSub">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Başlangıç Parasıyla Alım Gücü</div>
+        <div class="stat-val" id="salaryPurchasingPower">0 ₺</div>
+        <div class="stat-sub" id="salaryNominalChangeSub">Nominal değişim: %0.00</div>
+      </div>
+      <div class="stat accent">
+        <div class="stat-label">Alım Gücünü Koruyan Maaş</div>
+        <div class="stat-val c-accent" id="salaryRequiredToKeep">0 ₺</div>
+        <div class="stat-sub" id="salaryDeficitText">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Maaşın USD Karşılığı</div>
+        <div class="stat-val" id="salaryUsdNow">—</div>
+        <div class="stat-sub" id="salaryUsdSub">EVDS kur verisi ile aktifleşir</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. OTOMATİK TEFAS/BEFAS FON & STOPAJLI PORTFÖY ANALİZİ -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">3. Otomatik TEFAS / BEFAS Fonlar & Stopajlı Portföy</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;" class="no-print">
+        <button class="btn btn-sm" onclick="toggleScreener()">Fon Tarayıcı (Enflasyonu Yenenler)</button>
+        <button class="btn btn-sm" onclick="addManualPortfolioRow()">+ Manuel Varlık Ekle</button>
+      </div>
+    </div>
+
+    <!-- Otomatik Fon Seçici Çubuğu -->
+    <div class="fund-picker-bar no-print">
+      <div class="fund-picker-grid">
+        <div>
+          <label for="instFilter">Banka / Kurum</label>
+          <select id="instFilter" onchange="populateFundSelect()">
+            <option value="ALL">Tüm Kurumlar</option>
+            <option value="İş Portföy">İş Portföy</option>
+            <option value="Garanti Portföy">Garanti Portföy</option>
+            <option value="Yapı Kredi Portföy">Yapı Kredi Portföy</option>
+            <option value="Allianz BES">Allianz BES</option>
+          </select>
+        </div>
+        <div>
+          <label for="fundSearch">Fon Ara (Kod / İsim)</label>
+          <input type="text" id="fundSearch" placeholder="Örn: TI1, altın, AZL..." oninput="populateFundSelect()">
+        </div>
+        <div>
+          <label for="fundSelect">TEFAS / BEFAS Fonu Seç</label>
+          <select id="fundSelect"></select>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="addSelectedAutoFund()" style="width:100%;">+ Fonu Ekle</button>
+        </div>
+      </div>
+      <div class="tip" id="fundPickerHint" style="margin-top:8px;">
+        Otomatik eklenen fonların getirisi seçili döneme göre TEFAS/BEFAS kapanış fiyatlarından kendiliğinden hesaplanır.
+      </div>
+    </div>
+
+    <!-- Kurum Bazlı Fon Tarayıcı (Açılır Panel) -->
+    <div class="screener-box no-print" id="screenerBox">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title" style="font-size:13.5px;">Seçili Dönem Kurum Fonları Sıralaması (Stopaj Sonrası Net Reel Getiriye Göre)</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="screenerInst" onchange="renderScreener()" style="width:auto; padding:5px 10px; font-size:12px;">
+            <option value="ALL">Tüm Kurumlar</option>
+            <option value="İş Portföy">İş Portföy</option>
+            <option value="Garanti Portföy">Garanti Portföy</option>
+            <option value="Yapı Kredi Portföy">Yapı Kredi Portföy</option>
+            <option value="Allianz BES">Allianz BES</option>
+          </select>
+          <input type="text" id="screenerSearch" placeholder="Filtrele..." oninput="renderScreener()" style="width:150px; padding:5px 9px; font-size:12px;">
+          <button class="btn btn-sm" onclick="toggleScreener()">Kapat</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="max-height:300px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Kod</th>
+              <th>Fon Adı</th>
+              <th>Kurum</th>
+              <th class="num">Brüt (%)</th>
+              <th class="num">Vars. Stopaj</th>
+              <th class="num">Net Reel (%)</th>
+              <th class="num">Ekle</th>
+            </tr>
+          </thead>
+          <tbody id="screenerBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Portföy Tablosu -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Yatırım Aracı / Fon</th>
+            <th class="num">Anapara (TL)</th>
+            <th class="num">Brüt Getiri (%)</th>
+            <th class="num">Stopaj (%)</th>
+            <th class="num">Net Getiri (%)</th>
+            <th class="num">Net Bitiş (TL)</th>
+            <th class="num">Reel Getiri (%)</th>
+            <th class="num">Reel Fark (TL)</th>
+            <th class="num no-print">Sil</th>
+          </tr>
+        </thead>
+        <tbody id="portfolioBody"></tbody>
+      </table>
+    </div>
+    <div class="tip" style="margin-top:8px;">
+      İpucu: <strong>OTO</strong> etiketli fonların getirisi tarih aralığını değiştirdikçe otomatik güncellenir (etikete tıklayarak manuel moda geçebilirsiniz). BES fonlarında sistemde kaldıkça stopaj kesilmez; çıkış planınıza göre %5 / %10 / %15 veya %0 girebilirsiniz.
+    </div>
+
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="stat" id="portRealBox">
+        <div class="stat-label">Toplam Net Reel Getiri</div>
+        <div class="stat-val" id="portRealPct">%0.00</div>
+        <div class="stat-sub" id="portRealSub">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Toplam Net Portföy Değeri</div>
+        <div class="stat-val" id="portEndNet">0 ₺</div>
+        <div class="stat-sub" id="portNetProfit">Net Kâr: 0 ₺ · Stopaj: 0 ₺</div>
+      </div>
+      <div class="stat accent">
+        <div class="stat-label">Enflasyon Başabaş Hedefi</div>
+        <div class="stat-val c-accent" id="portTarget">0 ₺</div>
+        <div class="stat-sub" id="portRealDiff">Reel Fark: 0 ₺</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Döviz Benchmark (Aynı Dönem)</div>
+        <div class="stat-val" id="fxBenchmarkVal">—</div>
+        <div class="stat-sub" id="fxBenchmarkSub">EVDS kur verisi bekleniyor</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. VADELİ MEVDUAT / BANKA FAİZİ ANALİZİ -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">4. Vadeli Mevduat / Banka Faizi Analizi (Gün Bazlı & Enflasyon Karşılaştırmalı)</div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;" class="no-print">
+        <label class="switch-row" style="margin:0;">
+          <input type="checkbox" id="showDepositsInChart" checked onchange="toggleDepositsInChart()">
+          <span>Grafiklere dahil et</span>
+        </label>
+        <button class="btn btn-primary btn-sm" onclick="addDepositRow()">+ Mevduat Ekle</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Banka / Mevduat</th>
+            <th>Başlangıç</th>
+            <th class="num">Gün</th>
+            <th class="num" title="Aynı faizle üst üste kaç vade yenilendiği (1 = tek vade)">Tekrar</th>
+            <th class="num">Anapara (TL)</th>
+            <th class="num">Yıllık Faiz (%)</th>
+            <th class="num">Stopaj (%)</th>
+            <th>Vade Sonu</th>
+            <th class="num">Stopaj (TL)</th>
+            <th class="num">Net Faiz (TL)</th>
+            <th class="num">Vade Sonu Net</th>
+            <th class="num">Dönem Net (%)</th>
+            <th class="num">Reel Getiri (%)</th>
+            <th class="num no-print">Sil</th>
+          </tr>
+        </thead>
+        <tbody id="depositsBody"></tbody>
+      </table>
+    </div>
+    <div class="tip" style="margin-top:8px;">
+      Formül: <code>Brüt Faiz = Anapara × (Faiz/100) × (Gün/365)</code> · <code>Net Faiz = Brüt × (1 - Stopaj/100)</code>. <strong>Tekrar &gt; 1</strong> girilirse vade sonunda anapara + net faiz bileşik olarak yeniden bağlanır. Reel getiri, başlangıç ve bitiş tarihlerine denk gelen gün ağırlıklı TÜFE verisiyle otomatik hesaplanır.
+    </div>
+
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="stat" id="depRealBox">
+        <div class="stat-label">Mevduat Toplam Reel Getiri</div>
+        <div class="stat-val" id="depRealPct">%0.00</div>
+        <div class="stat-sub" id="depRealSub">Tarih bazlı enflasyona göre</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Toplam Net Faiz Geliri</div>
+        <div class="stat-val" id="depNetProfit">0 ₺</div>
+        <div class="stat-sub" id="depTaxSub">Brüt: 0 ₺ · Stopaj: 0 ₺</div>
+      </div>
+      <div class="stat accent">
+        <div class="stat-label">Vade Sonu Toplam Bakiye</div>
+        <div class="stat-val c-accent" id="depEndTotal">0 ₺</div>
+        <div class="stat-sub" id="depPrincipalSub">Toplam anapara: 0 ₺</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Ort. Efektif Yıllık Net Faiz</div>
+        <div class="stat-val" id="depEffectiveAnnual">%0.00</div>
+        <div class="stat-sub" id="depAvgNetSub">Bileşik yıllıklandırılmış net getiri</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GRAFİKLER -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">5. Performans & Trend Grafikleri</div>
+      <div class="pill-group no-print" id="chartTabs">
+        <button class="pill active" onclick="switchChart('comparison', this)">Karşılaştırma (%)</button>
+        <button class="pill" onclick="switchChart('timeline', this)">Kümülatif Trend</button>
+        <button class="pill" onclick="switchChart('assetValues', this)">TL Karşılaştırma</button>
+        <button class="pill" onclick="switchChart('allocation', this)">Portföy Dağılımı</button>
+        <button class="pill" onclick="switchChart('monthlyBars', this)">Aylık TÜFE</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="mainChart"></canvas>
+    </div>
+  </section>
+
+  <!-- 6. GELECEK PROJEKSİYONU (DCA & REEL BİRİKİM SİMÜLATÖRÜ) -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">6. Düzenli Birikim (DCA) & Reel Gelecek Simülatörü</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="form-group">
+        <label for="dcaInit">Mevcut Birikim (TL)</label>
+        <input type="number" id="dcaInit" value="150000" min="0" step="5000" oninput="recalcDCA()">
+      </div>
+      <div class="form-group">
+        <label for="dcaMonthly">Aylık Düzenli Ekleme (TL)</label>
+        <input type="number" id="dcaMonthly" value="15000" min="0" step="1000" oninput="recalcDCA()">
+      </div>
+      <div class="form-group">
+        <label for="dcaReturn">Beklenen Yıllık Net Getiri (%)</label>
+        <input type="number" id="dcaReturn" value="42" step="0.5" oninput="recalcDCA()">
+      </div>
+      <div class="form-group">
+        <label for="dcaInf">Beklenen Yıllık Enflasyon (%)</label>
+        <input type="number" id="dcaInf" value="26" step="0.5" oninput="recalcDCA()">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="dcaMonths">Vade Süresi: <strong id="dcaMonthsLabel">24 Ay (2.0 Yıl)</strong></label>
+        <input type="range" id="dcaMonths" min="3" max="120" value="24" oninput="recalcDCA()">
+      </div>
+      <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
+        <label class="switch-row">
+          <input type="checkbox" id="dcaIndexMonthly" checked onchange="recalcDCA()">
+          <span>Aylık eklemeyi her ay enflasyon oranında artır (reel sabit birikim)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat">
+        <div class="stat-label">Nominal Toplam Birikim</div>
+        <div class="stat-val" id="dcaNominalOut">0 ₺</div>
+        <div class="stat-sub" id="dcaInvestedOut">Toplam yatırılan: 0 ₺</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">Bugünkü Alım Gücüyle (Reel)</div>
+        <div class="stat-val c-green" id="dcaRealOut">0 ₺</div>
+        <div class="stat-sub" id="dcaRealGainOut">Reel kazanç: 0 ₺</div>
+      </div>
+      <div class="stat accent">
+        <div class="stat-label">Reel Büyüme Çarpanı</div>
+        <div class="stat-val c-accent" id="dcaRealMult">1.00x</div>
+        <div class="stat-sub" id="dcaAnnualRealRate">Yıllık reel getiri: %0.00</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const STORAGE_KEY_V2 = "finans_analiz_v2_1_state";
+  const STORAGE_KEY_V1 = "finans_analiz_v2_state";
+  const MONTH_NAMES = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+
+  const EMBEDDED_MONTHS = [{"code": "2024-01", "label": "01-2024 (Ocak)", "rate": 6.7, "usd": null, "eur": null}, {"code": "2024-02", "label": "02-2024 (Şubat)", "rate": 4.53, "usd": null, "eur": null}, {"code": "2024-03", "label": "03-2024 (Mart)", "rate": 3.16, "usd": null, "eur": null}, {"code": "2024-04", "label": "04-2024 (Nisan)", "rate": 3.18, "usd": null, "eur": null}, {"code": "2024-05", "label": "05-2024 (Mayıs)", "rate": 3.37, "usd": null, "eur": null}, {"code": "2024-06", "label": "06-2024 (Haziran)", "rate": 1.64, "usd": null, "eur": null}, {"code": "2024-07", "label": "07-2024 (Temmuz)", "rate": 3.23, "usd": null, "eur": null}, {"code": "2024-08", "label": "08-2024 (Ağustos)", "rate": 2.47, "usd": null, "eur": null}, {"code": "2024-09", "label": "09-2024 (Eylül)", "rate": 2.97, "usd": null, "eur": null}, {"code": "2024-10", "label": "10-2024 (Ekim)", "rate": 2.88, "usd": null, "eur": null}, {"code": "2024-11", "label": "11-2024 (Kasım)", "rate": 2.24, "usd": null, "eur": null}, {"code": "2024-12", "label": "12-2024 (Aralık)", "rate": 1.03, "usd": null, "eur": null}, {"code": "2025-01", "label": "01-2025 (Ocak)", "rate": 5.03, "usd": null, "eur": null}, {"code": "2025-02", "label": "02-2025 (Şubat)", "rate": 2.27, "usd": null, "eur": null}, {"code": "2025-03", "label": "03-2025 (Mart)", "rate": 2.46, "usd": null, "eur": null}, {"code": "2025-04", "label": "04-2025 (Nisan)", "rate": 3.0, "usd": null, "eur": null}, {"code": "2025-05", "label": "05-2025 (Mayıs)", "rate": 1.53, "usd": null, "eur": null}, {"code": "2025-06", "label": "06-2025 (Haziran)", "rate": 1.37, "usd": null, "eur": null}, {"code": "2025-07", "label": "07-2025 (Temmuz)", "rate": 2.06, "usd": null, "eur": null}, {"code": "2025-08", "label": "08-2025 (Ağustos)", "rate": 2.04, "usd": null, "eur": null}, {"code": "2025-09", "label": "09-2025 (Eylül)", "rate": 2.97, "usd": null, "eur": null}, {"code": "2025-10", "label": "10-2025 (Ekim)", "rate": 2.55, "usd": null, "eur": null}, {"code": "2025-11", "label": "11-2025 (Kasım)", "rate": 1.87, "usd": null, "eur": null}, {"code": "2025-12", "label": "12-2025 (Aralık)", "rate": 0.89, "usd": null, "eur": null}, {"code": "2026-01", "label": "01-2026 (Ocak)", "rate": 4.84, "usd": null, "eur": null}, {"code": "2026-02", "label": "02-2026 (Şubat)", "rate": 2.96, "usd": null, "eur": null}, {"code": "2026-03", "label": "03-2026 (Mart)", "rate": 1.94, "usd": null, "eur": null}, {"code": "2026-04", "label": "04-2026 (Nisan)", "rate": 4.18, "usd": null, "eur": null}, {"code": "2026-05", "label": "05-2026 (Mayıs)", "rate": 1.71, "usd": null, "eur": null}, {"code": "2026-06", "label": "06-2026 (Haziran)", "rate": 0.99, "usd": null, "eur": null}, {"code": "2026-07", "label": "07-2026 (Temmuz)", "rate": 1.78, "usd": null, "eur": null}, {"code": "2026-08", "label": "08-2026 (Ağustos)", "rate": 1.84, "usd": null, "eur": null}, {"code": "2026-09", "label": "09-2026 (Eylül)", "rate": 1.84, "usd": null, "eur": null}, {"code": "2026-10", "label": "10-2026 (Ekim)", "rate": 2.58, "usd": null, "eur": null}];
+
+  const DEFAULT_PORTFOLIO = [
+    { id: 1, name: "TI1 · İş Portföy Para Piyasası", fundCode: "TI1", autoRate: true, principal: 100000, grossPct: 38.0, stopaj: 15 },
+    { id: 2, name: "TTA · İş Portföy Altın Fonu", fundCode: "TTA", autoRate: true, principal: 60000, grossPct: 44.0, stopaj: 15 },
+    { id: 3, name: "TTE · İş Portföy BIST Teknoloji", fundCode: "TTE", autoRate: true, principal: 40000, grossPct: 24.0, stopaj: 0 },
+    { id: 4, name: "AZL · Allianz BES Para Piyasası", fundCode: "AZL", autoRate: true, principal: 50000, grossPct: 36.0, stopaj: 5 }
+  ];
+
+  const DEFAULT_DEPOSITS = [
+    { id: 101, bank: "İş Bankası 32 Günlük", startDate: "2026-01-02", days: 32, cycles: 10, principal: 100000, annualRate: 44.0, stopaj: 15 },
+    { id: 102, bank: "Garanti E-Vadeli 92 Gün", startDate: "2026-07-01", days: 92, cycles: 1, principal: 50000, annualRate: 42.5, stopaj: 15 }
+  ];
+
+  let db = JSON.parse(JSON.stringify(EMBEDDED_MONTHS));
+  let fundsDB = {}; // code -> { code, name, group, type, default_stopaj, latest_date, latest_price, monthly: { "YYYY-MM": price } }
+  let fundsMeta = { source: "TEFAS/BEFAS bekleniyor", updated_at: null, fund_count: 0 };
+  let dataMeta = { source: "Yerleşik Başlangıç Verisi", updated_at: null };
+
+  let state = {
+    theme: "dark",
+    remoteJsonUrl: "../data.json",
+    fundsJsonUrl: "./funds_data.json",
+    startCode: null,
+    endCode: null,
+    activePreset: "ytd",
+    usePersonalCpi: false,
+    personalCpiFactor: 1.20,
+    startSalary: 55000,
+    endSalary: 55000,
+    raises: [],
+    portfolio: JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO)),
+    deposits: JSON.parse(JSON.stringify(DEFAULT_DEPOSITS)),
+    showDepositsInChart: true,
+    customMonths: {},
+    chartTab: "comparison",
+    dca: { init: 150000, monthly: 15000, ret: 42, inf: 26, months: 24, indexMonthly: true }
+  };
+
+  let mainChart = null;
+  let lastCalcResult = null;
+  let lastDepositResult = null;
+
+  // --- Utilities ---
+  function fmtTL(n) {
+    return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(n || 0) + " ₺";
+  }
+  function fmtTL2(n) {
+    return new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0) + " ₺";
+  }
+  function fmtUSD(n) {
+    return "$" + new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n || 0);
+  }
+  function fmtPct(n, signed = true) {
+    const sign = signed && n > 0 ? "+" : "";
+    return sign + (n || 0).toFixed(2) + "%";
+  }
+  function makeMonthLabel(code) {
+    const [y, m] = code.split("-");
+    const idx = parseInt(m, 10) - 1;
+    return `${m}-${y} (${MONTH_NAMES[idx] || m})`;
+  }
+  function prevMonthCode(code) {
+    let [y, m] = code.split("-").map(Number);
+    m -= 1;
+    if (m < 1) { m = 12; y -= 1; }
+    return `${y}-${String(m).padStart(2, "0")}`;
+  }
+  function trLower(s) {
+    return (s || "").toLocaleLowerCase("tr-TR");
+  }
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // --- Persistence (safely migrates salary/raises from v1 without touching v1 storage) ---
+  function loadState() {
+    try {
+      const savedV2 = localStorage.getItem(STORAGE_KEY_V2);
+      if (savedV2) {
+        const parsed = JSON.parse(savedV2);
+        state = { ...state, ...parsed };
+      } else {
+        const savedV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (savedV1) {
+          const p1 = JSON.parse(savedV1);
+          state.theme = p1.theme || state.theme;
+          state.startSalary = p1.startSalary ?? state.startSalary;
+          state.endSalary = p1.endSalary ?? state.endSalary;
+          state.raises = Array.isArray(p1.raises) ? p1.raises : [];
+          state.dca = p1.dca ? { ...state.dca, ...p1.dca } : state.dca;
+          state.usePersonalCpi = !!p1.usePersonalCpi;
+          state.personalCpiFactor = p1.personalCpiFactor || 1.20;
+        }
+      }
+      if (!Array.isArray(state.portfolio) || state.portfolio.length === 0) {
+        state.portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+      }
+      if (!Array.isArray(state.deposits)) {
+        state.deposits = JSON.parse(JSON.stringify(DEFAULT_DEPOSITS));
+      }
+      if (!Array.isArray(state.raises)) state.raises = [];
+      if (!state.customMonths) state.customMonths = {};
+    } catch (e) {
+      console.warn("localStorage okunamadı:", e);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // --- Theme & Drawers ---
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeBtn").innerText = state.theme === "dark" ? "Açık Mod" : "OLED Koyu";
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    saveState();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  function toggleDrawer(id) {
+    document.getElementById(id).classList.toggle("open");
+  }
+
+  function toggleScreener() {
+    const box = document.getElementById("screenerBox");
+    box.classList.toggle("open");
+    if (box.classList.contains("open")) renderScreener();
+  }
+
+  // --- Data Sync (CPI + TEFAS/BEFAS Funds) ---
+  function mergeCustomMonths(baseList) {
+    const map = new Map();
+    baseList.forEach(item => {
+      if (item && item.code && typeof item.rate === "number") {
+        map.set(item.code, {
+          code: item.code,
+          label: item.label || makeMonthLabel(item.code),
+          rate: Number(item.rate),
+          usd: item.usd != null ? Number(item.usd) : null,
+          eur: item.eur != null ? Number(item.eur) : null
+        });
+      }
+    });
+    Object.values(state.customMonths || {}).forEach(item => {
+      map.set(item.code, {
+        code: item.code,
+        label: makeMonthLabel(item.code),
+        rate: Number(item.rate),
+        usd: item.usd != null ? Number(item.usd) : null,
+        eur: item.eur != null ? Number(item.eur) : null
+      });
+    });
+    return Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code));
+  }
+
+  async function syncAllSources(manual = false) {
+    const cpiInput = document.getElementById("remoteJsonUrl");
+    const fundsInput = document.getElementById("fundsJsonUrl");
+    state.remoteJsonUrl = (cpiInput.value || state.remoteJsonUrl || "../data.json").trim();
+    state.fundsJsonUrl = (fundsInput.value || state.fundsJsonUrl || "./funds_data.json").trim();
+    saveState();
+
+    const msgEl = document.getElementById("syncMsg");
+    if (manual) msgEl.innerText = "TCMB TÜFE ve TEFAS/BEFAS fon verileri yenileniyor...";
+
+    const [cpiOk, fundsOk] = await Promise.all([fetchCpiSource(), fetchFundsSource()]);
+
+    if (manual) {
+      msgEl.innerText = `TÜFE: ${cpiOk ? "Güncel (" + db.length + " ay)" : "Yerel yedek"} · Fonlar: ${fundsOk ? fundsMeta.fund_count + " fon yüklendi" : "Henüz çekilmedi (Actions çalıştırın)"}`;
+    }
+
+    refreshAfterDataLoad();
+  }
+
+  async function fetchCpiSource() {
+    const statusText = document.getElementById("dataStatusText");
+    const dot = document.getElementById("statusDot");
+    const candidates = [state.remoteJsonUrl, "../data.json", "./data.json"];
+    const tried = new Set();
+
+    for (const url of candidates) {
+      if (!url || tried.has(url)) continue;
+      tried.add(url);
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        if (json && Array.isArray(json.months) && json.months.length > 0) {
+          db = mergeCustomMonths(json.months);
+          dataMeta = { source: json.source || "Otomatik data.json", updated_at: json.updated_at || null };
+          dot.className = "dot";
+          statusText.innerText = `TÜFE: ${db[db.length - 1].code} (${db.length} Ay)`;
+          return true;
+        }
+      } catch (e) {}
+    }
+
+    db = mergeCustomMonths(EMBEDDED_MONTHS);
+    dot.className = "dot warn";
+    statusText.innerText = `TÜFE Yerel (${db[db.length - 1].code})`;
+    return false;
+  }
+
+  async function fetchFundsSource() {
+    const statusText = document.getElementById("fundsStatusText");
+    const dot = document.getElementById("fundsDot");
+    const url = state.fundsJsonUrl || "./funds_data.json";
+
+    try {
+      const sep = url.includes("?") ? "&" : "?";
+      const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      if (json && json.funds && Object.keys(json.funds).length > 0) {
+        fundsDB = json.funds;
+        fundsMeta = {
+          source: json.source || "TEFAS/BEFAS",
+          updated_at: json.updated_at,
+          fund_count: Object.keys(json.funds).length
+        };
+        dot.className = "dot";
+        const updDate = json.updated_at ? json.updated_at.slice(0, 10) : "Güncel";
+        statusText.innerText = `Fonlar: ${fundsMeta.fund_count} (${updDate})`;
+        return true;
+      }
+      throw new Error("Boş fon listesi");
+    } catch (e) {
+      fundsDB = {};
+      fundsMeta = { source: "TEFAS/BEFAS bekleniyor", updated_at: null, fund_count: 0 };
+      dot.className = "dot warn";
+      statusText.innerText = "Fonlar: Actions bekleniyor";
+      return false;
+    }
+  }
+
+  // --- Fund Return Calculation for Selected CPI Period ---
+  // CPI period [startCode..endCode] measures price rise from end of prevMonth(startCode) to end of endCode.
+  function computeFundPeriodReturn(fundCode, startCode, endCode) {
+    const fund = fundsDB[fundCode];
+    if (!fund || !fund.monthly) return null;
+
+    const monthly = fund.monthly;
+    const baseTarget = prevMonthCode(startCode);
+
+    let usedBaseMonth = null;
+    let basePrice = null;
+
+    if (monthly[baseTarget] > 0) {
+      usedBaseMonth = baseTarget;
+      basePrice = monthly[baseTarget];
+    } else if (monthly[startCode] > 0) {
+      usedBaseMonth = startCode;
+      basePrice = monthly[startCode];
+    } else {
+      // Find earliest available month inside [startCode..endCode]
+      const keys = Object.keys(monthly).filter(k => k >= startCode && k <= endCode && monthly[k] > 0).sort();
+      if (keys.length >= 2) {
+        usedBaseMonth = keys[0];
+        basePrice = monthly[keys[0]];
+      }
+    }
+
+    let usedEndMonth = null;
+    let endPrice = null;
+
+    if (monthly[endCode] > 0) {
+      usedEndMonth = endCode;
+      endPrice = monthly[endCode];
+    } else {
+      // Fallback to latest available month <= endCode
+      const keys = Object.keys(monthly).filter(k => k <= endCode && monthly[k] > 0).sort();
+      if (keys.length > 0) {
+        usedEndMonth = keys[keys.length - 1];
+        endPrice = monthly[usedEndMonth];
+      }
+    }
+
+    if (!basePrice || !endPrice || !usedBaseMonth || !usedEndMonth || usedBaseMonth >= usedEndMonth) {
+      return null;
+    }
+
+    const grossPct = ((endPrice / basePrice) - 1) * 100;
+    return {
+      grossPct,
+      baseMonth: usedBaseMonth,
+      basePrice,
+      endMonth: usedEndMonth,
+      endPrice,
+      exactBase: usedBaseMonth === baseTarget
+    };
+  }
+
+  // --- Populate Fund Picker & Screener ---
+  function populateFundSelect() {
+    const inst = document.getElementById("instFilter").value;
+    const q = trLower(document.getElementById("fundSearch").value.trim());
+    const sel = document.getElementById("fundSelect");
+    const hint = document.getElementById("fundPickerHint");
+    sel.innerHTML = "";
+
+    const codes = Object.keys(fundsDB);
+    if (codes.length === 0) {
+      sel.add(new Option("Fon verisi henüz çekilmedi — GitHub Actions > TEFAS akışını çalıştırın", ""));
+      hint.innerHTML = "Henüz <code>v2/funds_data.json</code> boş. GitHub Actions'tan <strong>TEFAS & BEFAS Fon Veri Güncelleme (v2)</strong> akışını bir kez çalıştırdığınızda İş Portföy, Garanti Portföy, Yapı Kredi Portföy ve Allianz BES fonları buraya otomatik dolacaktır.";
+      return;
+    }
+
+    const filtered = codes
+      .map(c => fundsDB[c])
+      .filter(f => {
+        if (inst !== "ALL" && f.group !== inst) return false;
+        if (q && !trLower(f.code).includes(q) && !trLower(f.name).includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => a.code.localeCompare(b.code));
+
+    if (filtered.length === 0) {
+      sel.add(new Option("Aramanızla eşleşen fon bulunamadı", ""));
+      return;
+    }
+
+    filtered.forEach(f => {
+      const tag = f.type === "EMK" ? "BES" : "TEFAS";
+      const priceTxt = f.latest_price ? ` · ${f.latest_price.toFixed(4)} ₺` : "";
+      sel.add(new Option(`${f.code} — ${f.name} [${f.group} · ${tag}]${priceTxt}`, f.code));
+    });
+
+    hint.innerText = `${filtered.length} fon listeleniyor (Toplam ${codes.length} fon senkronize · Son güncelleme: ${(fundsMeta.updated_at || "").slice(0, 16).replace("T", " ")})`;
+  }
+
+  function addSelectedAutoFund() {
+    const code = document.getElementById("fundSelect").value;
+    if (!code || !fundsDB[code]) {
+      alert("Lütfen önce yüklü bir fon seçin.");
+      return;
+    }
+    const f = fundsDB[code];
+    const ret = computeFundPeriodReturn(code, state.startCode, state.endCode);
+    state.portfolio.push({
+      id: Date.now(),
+      name: `${f.code} · ${f.name.slice(0, 34)}`,
+      fundCode: f.code,
+      autoRate: true,
+      principal: 50000,
+      grossPct: ret ? Number(ret.grossPct.toFixed(2)) : 0,
+      stopaj: f.default_stopaj != null ? f.default_stopaj : 15
+    });
+    renderPortfolioTable();
+    saveState();
+    recalc();
+  }
+
+  function addFundFromScreener(code) {
+    const f = fundsDB[code];
+    if (!f) return;
+    const ret = computeFundPeriodReturn(code, state.startCode, state.endCode);
+    state.portfolio.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      name: `${f.code} · ${f.name.slice(0, 34)}`,
+      fundCode: f.code,
+      autoRate: true,
+      principal: 50000,
+      grossPct: ret ? Number(ret.grossPct.toFixed(2)) : 0,
+      stopaj: f.default_stopaj != null ? f.default_stopaj : 15
+    });
+    renderPortfolioTable();
+    saveState();
+    recalc();
+  }
+
+  function renderScreener() {
+    const tbody = document.getElementById("screenerBody");
+    const codes = Object.keys(fundsDB);
+    if (codes.length === 0 || !lastCalcResult) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Fon verisi henüz yüklenmedi. GitHub Actions'tan TEFAS akışını çalıştırın.</td></tr>`;
+      return;
+    }
+
+    const inst = document.getElementById("screenerInst").value;
+    const q = trLower(document.getElementById("screenerSearch").value.trim());
+    const mult = lastCalcResult.activeMult;
+
+    const rows = [];
+    for (const code of codes) {
+      const f = fundsDB[code];
+      if (inst !== "ALL" && f.group !== inst) continue;
+      if (q && !trLower(f.code).includes(q) && !trLower(f.name).includes(q)) continue;
+      const ret = computeFundPeriodReturn(code, state.startCode, state.endCode);
+      if (!ret) continue;
+      const stopaj = f.default_stopaj ?? 15;
+      const netPct = ret.grossPct > 0 ? ret.grossPct * (1 - stopaj / 100) : ret.grossPct;
+      const realPct = (((1 + netPct / 100) / mult) - 1) * 100;
+      rows.push({ f, ret, stopaj, realPct });
+    }
+
+    rows.sort((a, b) => b.realPct - a.realPct);
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Seçili dönem ve filtre için uygun fon bulunamadı.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.slice(0, 120).map(({ f, ret, stopaj, realPct }) => `
+      <tr>
+        <td><strong>${escHtml(f.code)}</strong></td>
+        <td title="${escHtml(f.name)}">${escHtml(f.name.length > 42 ? f.name.slice(0, 42) + "…" : f.name)}</td>
+        <td>${escHtml(f.group)}</td>
+        <td class="num">${fmtPct(ret.grossPct)}</td>
+        <td class="num">%${stopaj}</td>
+        <td class="num ${realPct >= 0 ? "c-green" : "c-red"}"><strong>${fmtPct(realPct)}</strong></td>
+        <td class="num"><button class="btn btn-sm" onclick="addFundFromScreener('${escHtml(f.code)}')">+ Ekle</button></td>
+      </tr>
+    `).join("");
+  }
+
+  // --- Calendar & Period Controls ---
+  function updateInflationCalendarBanner() {
+    const latest = db[db.length - 1];
+    if (!latest) return;
+    const [ly, lm] = latest.code.split("-").map(Number);
+
+    let nextM = lm + 1, nextY = ly;
+    if (nextM > 12) { nextM = 1; nextY += 1; }
+    const nextMonthName = `${MONTH_NAMES[nextM - 1]} ${nextY}`;
+
+    let annM = nextM + 1, annY = nextY;
+    if (annM > 12) { annM = 1; annY += 1; }
+    const annDate = new Date(annY, annM - 1, 3, 10, 0, 0);
+    if (annDate.getDay() === 6) annDate.setDate(5);
+    if (annDate.getDay() === 0) annDate.setDate(4);
+
+    const now = new Date();
+    const diffDays = Math.ceil((annDate - now) / (1000 * 60 * 60 * 24));
+    const annStr = annDate.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+
+    const countdownText = diffDays > 0
+      ? `(${diffDays} gün kaldı · GitHub Actions otomatik ekleyecek)`
+      : `(Açıklanma tarihi geldi — Actions senkronizasyonu bekleniyor)`;
+
+    document.getElementById("calendarLeft").innerHTML =
+      `Son TÜFE: <strong>${MONTH_NAMES[lm - 1]} ${ly} (%${latest.rate.toFixed(2)})</strong> · Sıradaki: <strong>${nextMonthName}</strong> → ${annStr} ${countdownText}`;
+    document.getElementById("calendarRight").innerText =
+      `TÜFE: ${dataMeta.source} · Fon Havuzu: ${fundsMeta.fund_count} fon`;
+  }
+
+  function refreshAfterDataLoad() {
+    populateDropdowns();
+    populateFundSelect();
+    renderDbTable();
+    renderPortfolioTable();
+    renderDepositsTable();
+    updateInflationCalendarBanner();
+    recalc();
+    if (document.getElementById("screenerBox").classList.contains("open")) renderScreener();
+  }
+
+  function populateDropdowns() {
+    const startSel = document.getElementById("startMonth");
+    const endSel = document.getElementById("endMonth");
+    startSel.innerHTML = "";
+    endSel.innerHTML = "";
+
+    db.forEach(item => {
+      startSel.add(new Option(`${item.label} · %${item.rate.toFixed(2)}`, item.code));
+      endSel.add(new Option(`${item.label} · %${item.rate.toFixed(2)}`, item.code));
+    });
+
+    if (state.activePreset && state.activePreset !== "custom") {
+      applyPresetSelection(state.activePreset);
+    } else {
+      startSel.value = db.some(x => x.code === state.startCode) ? state.startCode : db[0].code;
+      endSel.value = db.some(x => x.code === state.endCode) ? state.endCode : db[db.length - 1].code;
+    }
+  }
+
+  function applyPresetSelection(type) {
+    const startSel = document.getElementById("startMonth");
+    const endSel = document.getElementById("endMonth");
+    const lastIdx = db.length - 1;
+    const latestYear = db[lastIdx].code.split("-")[0];
+
+    let sIdx = 0;
+    if (type === "ytd") {
+      const idx = db.findIndex(x => x.code === `${latestYear}-01`);
+      sIdx = idx !== -1 ? idx : 0;
+    } else if (type === "last3") {
+      sIdx = Math.max(0, lastIdx - 2);
+    } else if (type === "last6") {
+      sIdx = Math.max(0, lastIdx - 5);
+    } else if (type === "last12") {
+      sIdx = Math.max(0, lastIdx - 11);
+    }
+
+    startSel.value = db[sIdx].code;
+    endSel.value = db[lastIdx].code;
+    state.startCode = startSel.value;
+    state.endCode = endSel.value;
+
+    document.querySelectorAll("#presetPills .pill").forEach(p => {
+      p.classList.toggle("active", p.dataset.preset === type);
+    });
+  }
+
+  function setPreset(type) {
+    state.activePreset = type;
+    applyPresetSelection(type);
+    saveState();
+    recalc();
+    if (document.getElementById("screenerBox").classList.contains("open")) renderScreener();
+  }
+
+  function onPeriodManualChange() {
+    state.activePreset = "custom";
+    document.querySelectorAll("#presetPills .pill").forEach(p => p.classList.remove("active"));
+    state.startCode = document.getElementById("startMonth").value;
+    state.endCode = document.getElementById("endMonth").value;
+    saveState();
+    recalc();
+    if (document.getElementById("screenerBox").classList.contains("open")) renderScreener();
+  }
+
+  function togglePersonalCpi() {
+    state.usePersonalCpi = document.getElementById("usePersonalCpi").checked;
+    document.getElementById("personalCpiBox").classList.toggle("open", state.usePersonalCpi);
+    saveState();
+    recalc();
+  }
+
+  function toggleDepositsInChart() {
+    state.showDepositsInChart = document.getElementById("showDepositsInChart").checked;
+    saveState();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  // --- Raises ---
+  function addRaisePoint() {
+    const latestCode = db[db.length - 1]?.code || "2026-07";
+    const code = prompt("Zam yapılan ayı YYYY-AA formatında girin (Örn: 2026-07):", latestCode);
+    if (!code || !/^\d{4}-\d{2}$/.test(code.trim())) {
+      if (code) alert("Format YYYY-AA olmalıdır (Örn: 2026-07).");
+      return;
+    }
+    const salStr = prompt(`${code} ayından itibaren geçerli yeni net maaş (TL):`, String(Math.round((parseFloat(document.getElementById("endSalary").value) || 55000) * 1.2)));
+    const sal = parseFloat(salStr);
+    if (isNaN(sal) || sal <= 0) return;
+
+    state.raises = state.raises.filter(r => r.code !== code.trim());
+    state.raises.push({ code: code.trim(), salary: sal });
+    state.raises.sort((a, b) => a.code.localeCompare(b.code));
+    document.getElementById("endSalary").value = state.raises[state.raises.length - 1].salary;
+    renderRaises();
+    saveState();
+    recalc();
+  }
+
+  function removeRaise(code) {
+    state.raises = state.raises.filter(r => r.code !== code);
+    renderRaises();
+    saveState();
+    recalc();
+  }
+
+  function renderRaises() {
+    const container = document.getElementById("raiseListContainer");
+    if (!state.raises.length) { container.innerHTML = ""; return; }
+    container.innerHTML = state.raises.map(r => `
+      <span class="raise-chip">
+        <span><strong>${r.code}</strong> → ${fmtTL(r.salary)}</span>
+        <button onclick="removeRaise('${r.code}')" title="Kaldır">×</button>
+      </span>
+    `).join("");
+  }
+
+  // --- Portfolio CRUD ---
+  function addManualPortfolioRow() {
+    state.portfolio.push({ id: Date.now(), name: "Manuel Yatırım", fundCode: null, autoRate: false, principal: 50000, grossPct: 30, stopaj: 15 });
+    renderPortfolioTable();
+    saveState();
+    recalc();
+  }
+
+  function removePortfolioRow(id) {
+    if (state.portfolio.length <= 1) return alert("En az bir yatırım kalemi kalmalıdır.");
+    state.portfolio = state.portfolio.filter(p => p.id !== id);
+    renderPortfolioTable();
+    saveState();
+    recalc();
+  }
+
+  function toggleRowAutoMode(id) {
+    const item = state.portfolio.find(p => p.id === id);
+    if (!item || !item.fundCode) return;
+    item.autoRate = !item.autoRate;
+    saveState();
+    renderPortfolioTable();
+    recalc();
+  }
+
+  function updatePortfolioField(id, field, value) {
+    const item = state.portfolio.find(p => p.id === id);
+    if (!item) return;
+    if (field === "grossPct") {
+      item.autoRate = false; // User typed manually -> switch row to manual override
+      const badge = document.getElementById(`p-badge-${id}`);
+      if (badge) { badge.className = "mode-badge manual"; badge.innerText = "MANUEL"; }
+    }
+    item[field] = field === "name" ? value : (parseFloat(value) || 0);
+    saveState();
+    recalc();
+  }
+
+  function renderPortfolioTable() {
+    const tbody = document.getElementById("portfolioBody");
+    tbody.innerHTML = state.portfolio.map(item => {
+      const hasFund = !!item.fundCode;
+      const badgeHtml = hasFund
+        ? `<span id="p-badge-${item.id}" class="mode-badge ${item.autoRate ? "auto" : "manual"}" onclick="toggleRowAutoMode(${item.id})" title="Tıklayarak OTO / MANUEL geçişi yapın">${item.autoRate ? "OTO · " + escHtml(item.fundCode) : "MANUEL"}</span>`
+        : `<span class="mode-badge manual">MANUEL</span>`;
+
+      return `
+        <tr data-pid="${item.id}">
+          <td>
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${badgeHtml}
+              <input type="text" value="${escHtml(item.name)}" oninput="updatePortfolioField(${item.id}, 'name', this.value)" style="min-width:170px;">
+            </div>
+            <span class="sub-price" id="p-priceinfo-${item.id}"></span>
+          </td>
+          <td class="num"><input type="number" min="0" step="1000" value="${item.principal}" oninput="updatePortfolioField(${item.id}, 'principal', this.value)" style="text-align:right; max-width:115px;"></td>
+          <td class="num"><input type="number" step="0.01" id="p-grossinp-${item.id}" value="${item.grossPct}" oninput="updatePortfolioField(${item.id}, 'grossPct', this.value)" style="text-align:right; max-width:95px;"></td>
+          <td class="num"><input type="number" min="0" max="100" step="0.5" value="${item.stopaj}" oninput="updatePortfolioField(${item.id}, 'stopaj', this.value)" style="text-align:right; max-width:78px;"></td>
+          <td class="num" id="p-netpct-${item.id}">-</td>
+          <td class="num" id="p-netend-${item.id}">-</td>
+          <td class="num" id="p-realpct-${item.id}">-</td>
+          <td class="num" id="p-realdiff-${item.id}">-</td>
+          <td class="num no-print"><button class="btn btn-danger btn-sm" onclick="removePortfolioRow(${item.id})">Sil</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // --- Term Deposits (Vadeli Mevduat) CRUD & Pro-Rata CPI Calculation ---
+  function addDepositRow() {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    state.deposits.push({
+      id: Date.now(),
+      bank: "Yeni Vadeli Mevduat",
+      startDate: todayIso,
+      days: 32,
+      cycles: 1,
+      principal: 100000,
+      annualRate: 44.0,
+      stopaj: 15
+    });
+    renderDepositsTable();
+    saveState();
+    recalcDeposits();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  function removeDepositRow(id) {
+    state.deposits = state.deposits.filter(d => d.id !== id);
+    renderDepositsTable();
+    saveState();
+    recalcDeposits();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  function updateDepositField(id, field, value) {
+    const dep = state.deposits.find(d => d.id === id);
+    if (!dep) return;
+    if (field === "bank" || field === "startDate") {
+      dep[field] = value;
+    } else if (field === "days" || field === "cycles") {
+      dep[field] = Math.max(1, parseInt(value, 10) || 1);
+    } else {
+      dep[field] = parseFloat(value) || 0;
+    }
+    saveState();
+    recalcDeposits();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  function renderDepositsTable() {
+    const tbody = document.getElementById("depositsBody");
+    if (!state.deposits.length) {
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:var(--text-muted); padding:18px;">Kayıtlı mevduat yok. Sağ üstten <strong>+ Mevduat Ekle</strong> ile ekleyebilirsiniz.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.deposits.map(d => `
+      <tr>
+        <td><input type="text" value="${escHtml(d.bank)}" oninput="updateDepositField(${d.id}, 'bank', this.value)" style="min-width:140px;"></td>
+        <td><input type="date" value="${escHtml(d.startDate)}" oninput="updateDepositField(${d.id}, 'startDate', this.value)" style="min-width:130px;"></td>
+        <td class="num"><input type="number" min="1" max="1825" value="${d.days}" oninput="updateDepositField(${d.id}, 'days', this.value)" style="text-align:right; max-width:72px;"></td>
+        <td class="num"><input type="number" min="1" max="120" value="${d.cycles || 1}" oninput="updateDepositField(${d.id}, 'cycles', this.value)" style="text-align:right; max-width:64px;"></td>
+        <td class="num"><input type="number" min="0" step="1000" value="${d.principal}" oninput="updateDepositField(${d.id}, 'principal', this.value)" style="text-align:right; max-width:110px;"></td>
+        <td class="num"><input type="number" step="0.1" value="${d.annualRate}" oninput="updateDepositField(${d.id}, 'annualRate', this.value)" style="text-align:right; max-width:82px;"></td>
+        <td class="num"><input type="number" min="0" max="100" step="0.5" value="${d.stopaj}" oninput="updateDepositField(${d.id}, 'stopaj', this.value)" style="text-align:right; max-width:72px;"></td>
+        <td id="d-enddate-${d.id}">-</td>
+        <td class="num" id="d-tax-${d.id}">-</td>
+        <td class="num" id="d-netint-${d.id}">-</td>
+        <td class="num" id="d-endnet-${d.id}">-</td>
+        <td class="num" id="d-netpct-${d.id}">-</td>
+        <td class="num" id="d-real-${d.id}">-</td>
+        <td class="num no-print"><button class="btn btn-danger btn-sm" onclick="removeDepositRow(${d.id})">Sil</button></td>
+      </tr>
+    `).join("");
+  }
+
+  // Exact day-weighted (pro-rata) cumulative CPI between any two calendar dates
+  function computeProRataInflation(startDateStr, totalDays) {
+    if (!startDateStr || !db.length || totalDays <= 0) return { mult: 1, estimated: true };
+
+    const [sy, sm, sd] = startDateStr.split("-").map(Number);
+    const startDt = new Date(sy, sm - 1, sd);
+    const endDt = new Date(sy, sm - 1, sd + totalDays);
+
+    const rateMap = new Map(db.map(m => [m.code, m.rate]));
+    const fallbackRate = db[db.length - 1].rate;
+    const factor = state.usePersonalCpi ? state.personalCpiFactor : 1.0;
+
+    let mult = 1.0;
+    let estimated = false;
+    let cursor = new Date(startDt.getFullYear(), startDt.getMonth(), 1);
+
+    while (cursor < endDt) {
+      const y = cursor.getFullYear();
+      const m = cursor.getMonth();
+      const monthStart = new Date(y, m, 1);
+      const nextMonthStart = new Date(y, m + 1, 1);
+      const daysInMonth = Math.round((nextMonthStart - monthStart) / 86400000);
+
+      const segStart = startDt > monthStart ? startDt : monthStart;
+      const segEnd = endDt < nextMonthStart ? endDt : nextMonthStart;
+      const overlapDays = Math.max(0, Math.round((segEnd - segStart) / 86400000));
+
+      if (overlapDays > 0) {
+        const ym = `${y}-${String(m + 1).padStart(2, "0")}`;
+        let mRate = rateMap.get(ym);
+        if (mRate === undefined) {
+          mRate = fallbackRate;
+          estimated = true;
+        }
+        const effRate = mRate * factor;
+        mult *= Math.pow(1 + effRate / 100, overlapDays / daysInMonth);
+      }
+      cursor = nextMonthStart;
+    }
+
+    return { mult, endDt, estimated };
+  }
+
+  function recalcDeposits() {
+    let sumPrincipal = 0;
+    let sumGrossInt = 0;
+    let sumTax = 0;
+    let sumNetInt = 0;
+    let sumEndNet = 0;
+    let sumInfTarget = 0;
+    let weightedEffAnnualNum = 0;
+
+    const breakdown = state.deposits.map(d => {
+      const P = Math.max(0, Number(d.principal) || 0);
+      const days = Math.max(1, parseInt(d.days, 10) || 32);
+      const cycles = Math.max(1, parseInt(d.cycles, 10) || 1);
+      const rate = Math.max(0, Number(d.annualRate) || 0);
+      const stopaj = Math.min(100, Math.max(0, Number(d.stopaj) || 0));
+
+      let bal = P;
+      let grossTotal = 0;
+      let taxTotal = 0;
+      let netTotal = 0;
+
+      for (let c = 0; c < cycles; c++) {
+        const gross = bal * (rate / 100) * (days / 365);
+        const tax = gross * (stopaj / 100);
+        const net = gross - tax;
+        grossTotal += gross;
+        taxTotal += tax;
+        netTotal += net;
+        bal += net;
+      }
+
+      const totalDays = days * cycles;
+      const netPct = P > 0 ? (netTotal / P) * 100 : 0;
+      const oneCycleNetRate = (rate / 100) * (days / 365) * (1 - stopaj / 100);
+      const effAnnualNetPct = (Math.pow(1 + oneCycleNetRate, 365 / days) - 1) * 100;
+
+      const infInfo = computeProRataInflation(d.startDate, totalDays);
+      const infPct = (infInfo.mult - 1) * 100;
+      const realPct = (((1 + netPct / 100) / infInfo.mult) - 1) * 100;
+      const endDateStr = infInfo.endDt
+        ? infInfo.endDt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" })
+        : "-";
+
+      sumPrincipal += P;
+      sumGrossInt += grossTotal;
+      sumTax += taxTotal;
+      sumNetInt += netTotal;
+      sumEndNet += bal;
+      sumInfTarget += P * infInfo.mult;
+      weightedEffAnnualNum += P * effAnnualNetPct;
+
+      const elEnd = document.getElementById(`d-enddate-${d.id}`);
+      if (elEnd) {
+        elEnd.innerHTML = `${endDateStr}<span class="sub-price">${totalDays} gün</span>`;
+        document.getElementById(`d-tax-${d.id}`).innerText = "-" + fmtTL(taxTotal);
+        document.getElementById(`d-netint-${d.id}`).innerText = "+" + fmtTL(netTotal);
+        document.getElementById(`d-endnet-${d.id}`).innerText = fmtTL(bal);
+        document.getElementById(`d-netpct-${d.id}`).innerHTML = `${fmtPct(netPct)}<span class="sub-price">Yıl. net: %${effAnnualNetPct.toFixed(1)}</span>`;
+        const elReal = document.getElementById(`d-real-${d.id}`);
+        elReal.innerHTML = `<span class="${realPct >= 0 ? "c-green" : "c-red"}"><strong>${fmtPct(realPct)}</strong></span><span class="sub-price">TÜFE: %${infPct.toFixed(1)}${infInfo.estimated ? "*" : ""}</span>`;
+      }
+
+      return { bank: d.bank, principal: P, netTotal, taxTotal, endNet: bal, netPct, realPct, totalDays };
+    });
+
+    const totalNetPct = sumPrincipal > 0 ? (sumNetInt / sumPrincipal) * 100 : 0;
+    const totalRealPct = sumInfTarget > 0 ? ((sumEndNet / sumInfTarget) - 1) * 100 : 0;
+    const totalRealDiff = sumEndNet - sumInfTarget;
+    const avgEffAnnual = sumPrincipal > 0 ? (weightedEffAnnualNum / sumPrincipal) : 0;
+
+    const depBox = document.getElementById("depRealBox");
+    const depVal = document.getElementById("depRealPct");
+    depVal.innerText = fmtPct(totalRealPct);
+    if (sumPrincipal === 0) {
+      depBox.className = "stat";
+      depVal.className = "stat-val";
+      document.getElementById("depRealSub").innerText = "Mevduat verisi girilmedi";
+    } else if (totalRealPct >= 0) {
+      depBox.className = "stat green";
+      depVal.className = "stat-val c-green";
+      document.getElementById("depRealSub").innerText = `Reel fazlalık: +${fmtTL(totalRealDiff)}`;
+    } else {
+      depBox.className = "stat red";
+      depVal.className = "stat-val c-red";
+      document.getElementById("depRealSub").innerText = `Reel kayıp: ${fmtTL(totalRealDiff)}`;
+    }
+
+    document.getElementById("depNetProfit").innerText = "+" + fmtTL(sumNetInt);
+    document.getElementById("depTaxSub").innerText = `Brüt: ${fmtTL(sumGrossInt)} · Stopaj: -${fmtTL(sumTax)}`;
+    document.getElementById("depEndTotal").innerText = fmtTL(sumEndNet);
+    document.getElementById("depPrincipalSub").innerText = `Anapara: ${fmtTL(sumPrincipal)} · Net: ${fmtPct(totalNetPct)}`;
+    document.getElementById("depEffectiveAnnual").innerText = "%" + avgEffAnnual.toFixed(2);
+    document.getElementById("depAvgNetSub").innerText = `* İşaretli satırlarda gelecek aylar son TÜFE ile tahmin edilir`;
+
+    lastDepositResult = {
+      sumPrincipal, sumGrossInt, sumTax, sumNetInt, sumEndNet, sumInfTarget,
+      totalNetPct, totalRealPct, avgEffAnnual, breakdown
+    };
+  }
+
+  // --- DB Table & Manual Month ---
+  function renderDbTable() {
+    const tbody = document.getElementById("dbTableBody");
+    tbody.innerHTML = [...db].reverse().map(m => `
+      <tr>
+        <td><strong>${m.label}</strong></td>
+        <td class="num">%${m.rate.toFixed(2)}</td>
+        <td class="num">${m.usd != null ? m.usd.toFixed(2) + " ₺" : "—"}</td>
+        <td class="num">${m.eur != null ? m.eur.toFixed(2) + " ₺" : "—"}</td>
+        <td class="num"><button class="btn btn-sm" onclick="editMonthRate('${m.code}')">Düzenle</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function openAddMonthPrompt() {
+    const latest = db[db.length - 1]?.code || "2026-10";
+    let [y, m] = latest.split("-").map(Number);
+    m += 1; if (m > 12) { m = 1; y += 1; }
+    const suggested = `${y}-${String(m).padStart(2, "0")}`;
+    const code = prompt("Ay kodu (YYYY-AA formatında, örn: 2026-11):", suggested);
+    if (!code || !/^\d{4}-\d{2}$/.test(code.trim())) {
+      if (code) alert("Format YYYY-AA olmalıdır (Örn: 2026-11).");
+      return;
+    }
+    editMonthRate(code.trim());
+  }
+
+  function editMonthRate(code) {
+    const existing = db.find(x => x.code === code);
+    const rateStr = prompt(`${code} aylık TÜFE değişim yüzdesi (%):`, existing ? existing.rate : "2.10");
+    if (rateStr === null) return;
+    const rate = parseFloat(rateStr.replace(",", "."));
+    if (isNaN(rate)) return alert("Geçerli bir sayı girin.");
+
+    const usdStr = prompt(`${code} aylık ortalama USD/TRY kuru (boş bırakabilirsiniz):`, existing?.usd ?? "");
+    const usd = usdStr && !isNaN(parseFloat(usdStr.replace(",", "."))) ? parseFloat(usdStr.replace(",", ".")) : (existing?.usd ?? null);
+
+    state.customMonths[code] = { code, label: makeMonthLabel(code), rate: Number(rate.toFixed(2)), usd, eur: existing?.eur ?? null };
+    db = mergeCustomMonths(db);
+    saveState();
+    refreshAfterDataLoad();
+  }
+
+  // --- Master Recalculation ---
+  function recalc() {
+    const startCode = document.getElementById("startMonth").value;
+    const endCode = document.getElementById("endMonth").value;
+    let sIdx = db.findIndex(x => x.code === startCode);
+    let eIdx = db.findIndex(x => x.code === endCode);
+    if (sIdx < 0) sIdx = 0;
+    if (eIdx < 0) eIdx = db.length - 1;
+    if (sIdx > eIdx) {
+      sIdx = eIdx;
+      document.getElementById("startMonth").value = db[sIdx].code;
+    }
+
+    state.startCode = db[sIdx].code;
+    state.endCode = db[eIdx].code;
+    state.personalCpiFactor = parseFloat(document.getElementById("personalCpiFactor").value) || 1.0;
+    state.startSalary = parseFloat(document.getElementById("startSalary").value) || 0;
+    state.endSalary = parseFloat(document.getElementById("endSalary").value) || 0;
+    saveState();
+
+    const period = db.slice(sIdx, eIdx + 1);
+    const factor = state.usePersonalCpi ? state.personalCpiFactor : 1.0;
+
+    let officialMult = 1.0;
+    let activeMult = 1.0;
+    let arithSum = 0.0;
+    const timeline = [];
+
+    period.forEach(m => {
+      const effRate = m.rate * factor;
+      officialMult *= (1 + m.rate / 100);
+      activeMult *= (1 + effRate / 100);
+      arithSum += effRate;
+
+      let currentMonthSal = state.startSalary;
+      const applicableRaises = state.raises.filter(r => r.code <= m.code && r.code >= period[0].code);
+      if (applicableRaises.length > 0) {
+        currentMonthSal = applicableRaises[applicableRaises.length - 1].salary;
+      } else if (m.code === period[period.length - 1].code && state.raises.length === 0) {
+        currentMonthSal = state.endSalary;
+      }
+
+      const salNominalMult = state.startSalary > 0 ? (currentMonthSal / state.startSalary) : 1;
+      const salRealPct = ((salNominalMult / activeMult) - 1) * 100;
+
+      timeline.push({ code: m.code, shortLabel: m.code, rate: effRate, cumInfPct: (activeMult - 1) * 100, salRealPct });
+    });
+
+    const cumInfPct = (activeMult - 1) * 100;
+    const officialCumPct = (officialMult - 1) * 100;
+    const nMonths = period.length;
+    const annualizedPct = nMonths > 0 ? (Math.pow(activeMult, 12 / nMonths) - 1) * 100 : 0;
+    const monthlyAvg = nMonths > 0 ? (Math.pow(activeMult, 1 / nMonths) - 1) * 100 : 0;
+
+    // 1. Inflation UI
+    document.getElementById("cumInfLabel").innerText = state.usePersonalCpi ? "Kişisel Bileşik Enflasyon" : "Bileşik Kümülatif Enflasyon";
+    document.getElementById("cumulativeInflation").innerText = "%" + cumInfPct.toFixed(2);
+    document.getElementById("compoundMultiplier").innerText = `Çarpan: ${activeMult.toFixed(4)}x`;
+    document.getElementById("annualizedInflation").innerText = "%" + annualizedPct.toFixed(2);
+    document.getElementById("monthlyAvgInflation").innerText = `Geometrik aylık ort: %${monthlyAvg.toFixed(2)}`;
+    document.getElementById("arithmeticInflation").innerText = "%" + arithSum.toFixed(2);
+    document.getElementById("periodLength").innerText = `${nMonths} Ay`;
+    document.getElementById("periodLabel").innerText = `${period[0].code} → ${period[nMonths - 1].code}`;
+    document.getElementById("officialCpiMini").innerText = "%" + officialCumPct.toFixed(2);
+    document.getElementById("personalCpiMini").innerText = "%" + cumInfPct.toFixed(2);
+
+    // 2. Salary UI
+    const startSal = state.startSalary;
+    const endSal = state.endSalary;
+    const salNomPct = startSal > 0 ? ((endSal - startSal) / startSal) * 100 : 0;
+    const salRequired = startSal * activeMult;
+    const salPurchPower = endSal / activeMult;
+    const salRealPct = (((1 + salNomPct / 100) / activeMult) - 1) * 100;
+    const salDeficit = salRequired - endSal;
+
+    const salBox = document.getElementById("salaryLossBox");
+    const salVal = document.getElementById("salaryRealChange");
+    salVal.innerText = fmtPct(salRealPct);
+    if (salRealPct < 0) {
+      salBox.className = "stat red";
+      salVal.className = "stat-val c-red";
+      document.getElementById("salaryRealSub").innerText = `Alım gücü %${Math.abs(salRealPct).toFixed(2)} eridi`;
+    } else {
+      salBox.className = "stat green";
+      salVal.className = "stat-val c-green";
+      document.getElementById("salaryRealSub").innerText = `Alım gücü %${salRealPct.toFixed(2)} arttı`;
+    }
+
+    document.getElementById("salaryPurchasingPower").innerText = fmtTL(salPurchPower);
+    document.getElementById("salaryNominalChangeSub").innerText = `Nominal değişim: ${fmtPct(salNomPct)}`;
+    document.getElementById("salaryRequiredToKeep").innerText = fmtTL(salRequired);
+    document.getElementById("salaryDeficitText").innerText = salDeficit > 0
+      ? `Aylık kayıp: -${fmtTL(salDeficit)}`
+      : `Enflasyon üzeri: +${fmtTL(Math.abs(salDeficit))}`;
+
+    // FX
+    const startUsd = period[0].usd;
+    const endUsd = period[nMonths - 1].usd;
+    const startEur = period[0].eur;
+    const endEur = period[nMonths - 1].eur;
+    let usdChgPct = null, eurChgPct = null;
+
+    if (startUsd && endUsd && startUsd > 0) {
+      const sUsdSal = startSal / startUsd;
+      const eUsdSal = endSal / endUsd;
+      const usdSalDiff = sUsdSal > 0 ? ((eUsdSal - sUsdSal) / sUsdSal) * 100 : 0;
+      usdChgPct = ((endUsd / startUsd) - 1) * 100;
+      document.getElementById("salaryUsdNow").innerText = fmtUSD(eUsdSal);
+      document.getElementById("salaryUsdSub").innerText = `Başlangıç: ${fmtUSD(sUsdSal)} (${fmtPct(usdSalDiff)})`;
+    } else {
+      document.getElementById("salaryUsdNow").innerText = "—";
+      document.getElementById("salaryUsdSub").innerText = "EVDS3 senkronizasyonu sonrası aktif";
+    }
+    if (startEur && endEur && startEur > 0) eurChgPct = ((endEur / startEur) - 1) * 100;
+
+    // 3. Portfolio Calculations (Auto-synced TEFAS/BEFAS + Manual)
+    let totalPrincipal = 0;
+    let totalTax = 0;
+    let totalNetEnd = 0;
+
+    const portBreakdown = state.portfolio.map(item => {
+      const priceInfoEl = document.getElementById(`p-priceinfo-${item.id}`);
+      const grossInp = document.getElementById(`p-grossinp-${item.id}`);
+
+      if (item.fundCode && item.autoRate) {
+        const ret = computeFundPeriodReturn(item.fundCode, state.startCode, state.endCode);
+        if (ret) {
+          item.grossPct = Number(ret.grossPct.toFixed(2));
+          if (grossInp && document.activeElement !== grossInp) grossInp.value = item.grossPct;
+          if (priceInfoEl) {
+            priceInfoEl.innerText = `${ret.baseMonth}: ${ret.basePrice.toFixed(4)} → ${ret.endMonth}: ${ret.endPrice.toFixed(4)} ₺${ret.exactBase ? "" : " (mevcut ilk aydan)"}`;
+          }
+        } else if (priceInfoEl) {
+          priceInfoEl.innerText = Object.keys(fundsDB).length
+            ? `${item.fundCode} için bu aralıkta fiyat bulunamadı (manuel değer aktif)`
+            : `TEFAS verisi bekleniyor (manuel değer aktif)`;
+        }
+      } else if (priceInfoEl) {
+        priceInfoEl.innerText = "";
+      }
+
+      const P = Math.max(0, Number(item.principal) || 0);
+      const grossPct = Number(item.grossPct) || 0;
+      const stopaj = Math.min(100, Math.max(0, Number(item.stopaj) || 0));
+
+      const grossProfit = P * (grossPct / 100);
+      const tax = grossProfit > 0 ? grossProfit * (stopaj / 100) : 0;
+      const netProfit = grossProfit - tax;
+      const netEnd = P + netProfit;
+      const netPct = P > 0 ? (netProfit / P) * 100 : 0;
+      const realPct = (((1 + netPct / 100) / activeMult) - 1) * 100;
+      const target = P * activeMult;
+      const realDiff = netEnd - target;
+
+      totalPrincipal += P;
+      totalTax += tax;
+      totalNetEnd += netEnd;
+
+      const elNetPct = document.getElementById(`p-netpct-${item.id}`);
+      if (elNetPct) {
+        elNetPct.innerText = fmtPct(netPct);
+        document.getElementById(`p-netend-${item.id}`).innerText = fmtTL(netEnd);
+        const elReal = document.getElementById(`p-realpct-${item.id}`);
+        elReal.innerText = fmtPct(realPct);
+        elReal.className = "num " + (realPct >= 0 ? "c-green" : "c-red");
+        const elDiff = document.getElementById(`p-realdiff-${item.id}`);
+        elDiff.innerText = (realDiff >= 0 ? "+" : "") + fmtTL(realDiff);
+        elDiff.className = "num " + (realDiff >= 0 ? "c-green" : "c-red");
+      }
+
+      return { name: item.name, principal: P, netEnd, netPct, realPct, realDiff };
+    });
+
+    const totalNetProfit = totalNetEnd - totalPrincipal;
+    const totalNetPct = totalPrincipal > 0 ? (totalNetProfit / totalPrincipal) * 100 : 0;
+    const totalRealPct = (((1 + totalNetPct / 100) / activeMult) - 1) * 100;
+    const totalTarget = totalPrincipal * activeMult;
+    const totalRealDiff = totalNetEnd - totalTarget;
+
+    const pBox = document.getElementById("portRealBox");
+    const pVal = document.getElementById("portRealPct");
+    pVal.innerText = fmtPct(totalRealPct);
+    if (totalRealPct >= 0) {
+      pBox.className = "stat green";
+      pVal.className = "stat-val c-green";
+      document.getElementById("portRealSub").innerText = "Portföy enflasyonu yendi (stopaj sonrası)";
+    } else {
+      pBox.className = "stat red";
+      pVal.className = "stat-val c-red";
+      document.getElementById("portRealSub").innerText = "Net getiri enflasyonun altında kaldı";
+    }
+
+    document.getElementById("portEndNet").innerText = fmtTL(totalNetEnd);
+    document.getElementById("portNetProfit").innerText = `Net Kâr: ${totalNetProfit >= 0 ? "+" : ""}${fmtTL(totalNetProfit)} · Stopaj: -${fmtTL(totalTax)}`;
+    document.getElementById("portTarget").innerText = fmtTL(totalTarget);
+    document.getElementById("portRealDiff").innerText = `Reel Fark: ${totalRealDiff >= 0 ? "+" : ""}${fmtTL(totalRealDiff)}`;
+
+    if (usdChgPct !== null) {
+      const usdReal = (((1 + usdChgPct / 100) / activeMult) - 1) * 100;
+      const eurTxt = eurChgPct !== null ? ` · EUR: ${fmtPct(eurChgPct)}` : "";
+      document.getElementById("fxBenchmarkVal").innerText = `USD ${fmtPct(usdChgPct)}`;
+      document.getElementById("fxBenchmarkSub").innerText = `USD Reel: ${fmtPct(usdReal)}${eurTxt}`;
+    } else {
+      document.getElementById("fxBenchmarkVal").innerText = "—";
+      document.getElementById("fxBenchmarkSub").innerText = "EVDS3 kur senkronizasyonu sonrası aktif";
+    }
+
+    // 4. Recalculate deposits as well (in case personal CPI toggle changed)
+    recalcDeposits();
+
+    // Compound portfolio curve for timeline
+    const monthlyPortMult = nMonths > 0 ? Math.pow(Math.max(0.01, 1 + totalNetPct / 100), 1 / nMonths) : 1;
+    timeline.forEach((t, i) => {
+      t.portCumPct = (Math.pow(monthlyPortMult, i + 1) - 1) * 100;
+    });
+
+    lastCalcResult = {
+      cumInfPct, activeMult, salNomPct, salRealPct, startSal, endSal, salRequired, salPurchPower,
+      totalPrincipal, totalNetPct, totalRealPct, totalNetEnd, totalTarget,
+      usdChgPct, eurChgPct, timeline, portBreakdown
+    };
+
+    renderChart(lastCalcResult);
+  }
+
+  // --- DCA Simulator ---
+  function recalcDCA() {
+    const init = parseFloat(document.getElementById("dcaInit").value) || 0;
+    const monthly = parseFloat(document.getElementById("dcaMonthly").value) || 0;
+    const annRet = parseFloat(document.getElementById("dcaReturn").value) || 0;
+    const annInf = parseFloat(document.getElementById("dcaInf").value) || 0;
+    const months = parseInt(document.getElementById("dcaMonths").value, 10) || 24;
+    const indexMonthly = document.getElementById("dcaIndexMonthly").checked;
+
+    state.dca = { init, monthly, ret: annRet, inf: annInf, months, indexMonthly };
+    saveState();
+
+    document.getElementById("dcaMonthsLabel").innerText = `${months} Ay (${(months / 12).toFixed(1)} Yıl)`;
+
+    const mRet = Math.pow(1 + annRet / 100, 1 / 12) - 1;
+    const mInf = Math.pow(1 + annInf / 100, 1 / 12) - 1;
+
+    let balance = init;
+    let totalInvested = init;
+    let cumInf = 1.0;
+
+    for (let i = 1; i <= months; i++) {
+      cumInf *= (1 + mInf);
+      const contrib = indexMonthly ? monthly * cumInf : monthly;
+      balance = balance * (1 + mRet) + contrib;
+      totalInvested += contrib;
+    }
+
+    const realBalance = balance / cumInf;
+    const realPrincipalApprox = init + (indexMonthly ? monthly * months : monthly * months / Math.sqrt(cumInf));
+    const realGain = realBalance - realPrincipalApprox;
+    const annRealPct = (((1 + annRet / 100) / (1 + annInf / 100)) - 1) * 100;
+
+    document.getElementById("dcaNominalOut").innerText = fmtTL(balance);
+    document.getElementById("dcaInvestedOut").innerText = `Toplam yatırılan (nominal): ${fmtTL(totalInvested)}`;
+    document.getElementById("dcaRealOut").innerText = fmtTL(realBalance);
+    document.getElementById("dcaRealGainOut").innerText = `Bugünkü parayla net reel kazanç: ${realGain >= 0 ? "+" : ""}${fmtTL(realGain)}`;
+    document.getElementById("dcaRealMult").innerText = realPrincipalApprox > 0 ? (realBalance / realPrincipalApprox).toFixed(2) + "x" : "—";
+    document.getElementById("dcaAnnualRealRate").innerText = `Yıllık reel bileşik getiri: ${fmtPct(annRealPct)}`;
+  }
+
+  // --- Charts ---
+  function switchChart(tab, btn) {
+    state.chartTab = tab;
+    document.querySelectorAll("#chartTabs .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    saveState();
+    if (lastCalcResult) renderChart(lastCalcResult);
+  }
+
+  function renderChart(d) {
+    const ctx = document.getElementById("mainChart").getContext("2d");
+    if (mainChart) mainChart.destroy();
+
+    const style = getComputedStyle(document.documentElement);
+    const gridColor = style.getPropertyValue("--chart-grid").trim();
+    const tickColor = style.getPropertyValue("--chart-tick").trim();
+    const textColor = style.getPropertyValue("--text").trim();
+
+    const commonPlugins = {
+      legend: { labels: { color: textColor, font: { size: 12 } } },
+      tooltip: { backgroundColor: "#141418", titleColor: "#fff", bodyColor: "#e4e4e7", borderColor: "#2e2e36", borderWidth: 1, padding: 10 }
+    };
+
+    const includeDep = state.showDepositsInChart && lastDepositResult && lastDepositResult.sumPrincipal > 0;
+
+    if (state.chartTab === "comparison") {
+      const labels = ["Bileşik Enflasyon", "Maaş (Nominal)", "Maaş (Reel)", "Fon Portföyü (Net)", "Fon Portföyü (Reel)"];
+      const values = [d.cumInfPct, d.salNomPct, d.salRealPct, d.totalNetPct, d.totalRealPct];
+      const colors = [
+        "#ff9f0a", "#0a84ff",
+        d.salRealPct >= 0 ? "#30d158" : "#ff453a",
+        "#bf5af2",
+        d.totalRealPct >= 0 ? "#30d158" : "#ff453a"
+      ];
+      if (includeDep) {
+        labels.push("Mevduat (Net)", "Mevduat (Reel)");
+        values.push(lastDepositResult.totalNetPct, lastDepositResult.totalRealPct);
+        colors.push("#ffd60a", lastDepositResult.totalRealPct >= 0 ? "#30d158" : "#ff453a");
+      }
+      if (d.usdChgPct !== null) {
+        labels.push("USD/TRY Değişim");
+        values.push(d.usdChgPct);
+        colors.push("#64d2ff");
+      }
+
+      mainChart = new Chart(ctx, {
+        type: "bar",
+        data: { labels, datasets: [{ label: "Oran (%)", data: values.map(v => Number(v.toFixed(2))), backgroundColor: colors, borderRadius: 7 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { ...commonPlugins, legend: { display: false } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => "%" + v }, grid: { color: gridColor } }
+          }
+        }
+      });
+    } else if (state.chartTab === "timeline") {
+      mainChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: d.timeline.map(t => t.shortLabel),
+          datasets: [
+            { label: "Kümülatif Enflasyon (%)", data: d.timeline.map(t => Number(t.cumInfPct.toFixed(2))), borderColor: "#ff9f0a", backgroundColor: "rgba(255,159,10,0.10)", fill: true, tension: 0.25, borderWidth: 2.2 },
+            { label: "Fon Portföyü Bileşik Net (%)", data: d.timeline.map(t => Number(t.portCumPct.toFixed(2))), borderColor: "#bf5af2", borderDash: [5, 4], tension: 0.25, borderWidth: 2.2 },
+            { label: "Maaş Reel Alım Gücü Değişimi (%)", data: d.timeline.map(t => Number(t.salRealPct.toFixed(2))), borderColor: "#ff453a", backgroundColor: "rgba(255,69,58,0.08)", fill: true, tension: 0.15, borderWidth: 2.2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: commonPlugins,
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => "%" + v }, grid: { color: gridColor } }
+          }
+        }
+      });
+    } else if (state.chartTab === "assetValues") {
+      const labels = ["Maaş (TL)", "Fon Portföyü (TL)"];
+      const netVals = [d.endSal, d.totalNetEnd];
+      const targetVals = [d.salRequired, d.totalTarget];
+      const realVals = [d.salPurchPower, d.totalNetEnd / d.activeMult];
+
+      if (includeDep) {
+        labels.push("Vadeli Mevduat (TL)");
+        netVals.push(lastDepositResult.sumEndNet);
+        targetVals.push(lastDepositResult.sumInfTarget);
+        const depMult = lastDepositResult.sumPrincipal > 0 ? (lastDepositResult.sumInfTarget / lastDepositResult.sumPrincipal) : 1;
+        realVals.push(lastDepositResult.sumEndNet / depMult);
+      }
+
+      mainChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Dönem Sonu Net Değer", data: netVals, backgroundColor: "#0a84ff", borderRadius: 7 },
+            { label: "Enflasyona Göre Hedef", data: targetVals, backgroundColor: "#ff9f0a", borderRadius: 7 },
+            { label: "Başlangıç Alım Gücü Karşılığı", data: realVals, backgroundColor: "#30d158", borderRadius: 7 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: commonPlugins,
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => new Intl.NumberFormat("tr-TR").format(v) + " ₺" }, grid: { color: gridColor } }
+          }
+        }
+      });
+    } else if (state.chartTab === "allocation") {
+      const palette = ["#0a84ff", "#ff9f0a", "#30d158", "#bf5af2", "#64d2ff", "#ff453a", "#ffd60a"];
+      const items = d.portBreakdown.map(p => ({ label: `${p.name} (Reel: ${fmtPct(p.realPct)})`, val: Math.round(p.netEnd) }));
+      if (includeDep) {
+        items.push({ label: `Vadeli Mevduat Toplamı (Reel: ${fmtPct(lastDepositResult.totalRealPct)})`, val: Math.round(lastDepositResult.sumEndNet) });
+      }
+      mainChart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: items.map(i => i.label),
+          datasets: [{ data: items.map(i => i.val), backgroundColor: items.map((_, i) => palette[i % palette.length]), borderColor: style.getPropertyValue("--surface").trim(), borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: commonPlugins }
+      });
+    } else if (state.chartTab === "monthlyBars") {
+      mainChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: d.timeline.map(t => t.shortLabel),
+          datasets: [{
+            label: "Aylık Enflasyon (%)",
+            data: d.timeline.map(t => Number(t.rate.toFixed(2))),
+            backgroundColor: d.timeline.map(t => t.rate >= 3 ? "#ff453a" : (t.rate >= 2 ? "#ff9f0a" : "#30d158")),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { ...commonPlugins, legend: { display: false } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => "%" + v }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+  }
+
+  // --- Backup & Export ---
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `finans-analiz-v2-yedek-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackupJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = { ...state, ...parsed };
+        saveState();
+        hydrateUI();
+        syncAllSources(false);
+        alert("Yedek başarıyla geri yüklendi.");
+      } catch (err) {
+        alert("Geçersiz JSON dosyası.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function exportCSV() {
+    if (!lastCalcResult) return;
+    const d = lastCalcResult;
+    const rows = [
+      ["Metrik", "Değer"],
+      ["Dönem", `${state.startCode} - ${state.endCode}`],
+      ["Bileşik Enflasyon (%)", d.cumInfPct.toFixed(2)],
+      ["Başlangıç Maaşı (TL)", d.startSal],
+      ["Mevcut Maaş (TL)", d.endSal],
+      ["Maaş Reel Değişim (%)", d.salRealPct.toFixed(2)],
+      ["Fon Portföyü Anapara (TL)", Math.round(d.totalPrincipal)],
+      ["Fon Portföyü Net Bitiş (TL)", Math.round(d.totalNetEnd)],
+      ["Fon Portföyü Net Reel (%)", d.totalRealPct.toFixed(2)],
+      [],
+      ["Portföy Kalemi", "Anapara (TL)", "Net Bitiş (TL)", "Net Getiri (%)", "Reel Getiri (%)", "Reel Fark (TL)"],
+      ...d.portBreakdown.map(p => [p.name, p.principal, Math.round(p.netEnd), p.netPct.toFixed(2), p.realPct.toFixed(2), Math.round(p.realDiff)]),
+      [],
+      ["Vadeli Mevduat", "Anapara (TL)", "Net Faiz (TL)", "Stopaj (TL)", "Vade Sonu Net (TL)", "Reel Getiri (%)"],
+      ...(lastDepositResult ? lastDepositResult.breakdown.map(b => [b.bank, b.principal, Math.round(b.netTotal), Math.round(b.taxTotal), Math.round(b.endNet), b.realPct.toFixed(2)]) : [])
+    ];
+    const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("
+");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `finans-v2-rapor-${state.startCode}_${state.endCode}.csv`;
+    a.click();
+  }
+
+  function resetAllData() {
+    if (!confirm("v2 ayarlarınız sıfırlansın mı? (v1 verilerinize dokunulmaz)")) return;
+    localStorage.removeItem(STORAGE_KEY_V2);
+    location.reload();
+  }
+
+  function hydrateUI() {
+    applyTheme();
+    document.getElementById("remoteJsonUrl").value = state.remoteJsonUrl || "../data.json";
+    document.getElementById("fundsJsonUrl").value = state.fundsJsonUrl || "./funds_data.json";
+    document.getElementById("usePersonalCpi").checked = !!state.usePersonalCpi;
+    document.getElementById("personalCpiBox").classList.toggle("open", !!state.usePersonalCpi);
+    document.getElementById("personalCpiFactor").value = state.personalCpiFactor || 1.2;
+    document.getElementById("startSalary").value = state.startSalary;
+    document.getElementById("endSalary").value = state.endSalary;
+    document.getElementById("showDepositsInChart").checked = state.showDepositsInChart !== false;
+
+    document.getElementById("dcaInit").value = state.dca.init;
+    document.getElementById("dcaMonthly").value = state.dca.monthly;
+    document.getElementById("dcaReturn").value = state.dca.ret;
+    document.getElementById("dcaInf").value = state.dca.inf;
+    document.getElementById("dcaMonths").value = state.dca.months;
+    document.getElementById("dcaIndexMonthly").checked = state.dca.indexMonthly;
+
+    renderRaises();
+    renderPortfolioTable();
+    renderDepositsTable();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    hydrateUI();
+    recalcDCA();
+    syncAllSources(false);
+  });
+</script>
+</body>
+</html>
