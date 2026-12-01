@@ -2182,8 +2182,7 @@
       ["Vadeli Mevduat", "Anapara (TL)", "Net Faiz (TL)", "Stopaj (TL)", "Vade Sonu Net (TL)", "Reel Getiri (%)"],
       ...(lastDepositResult ? lastDepositResult.breakdown.map(b => [b.bank, b.principal, Math.round(b.netTotal), Math.round(b.taxTotal), Math.round(b.endNet), b.realPct.toFixed(2)]) : [])
     ];
-    const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("
-");
+    const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, \'""\')}"`).join(";")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
