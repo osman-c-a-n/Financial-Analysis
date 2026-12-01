@@ -1,0 +1,33 @@
+{
+  "description": "Otomatik takip edilecek kurumlar ve ek özel TEFAS/BEFAS fon kodları.",
+  "institutions": [
+    {
+      "label": "İş Portföy",
+      "type": "YAT",
+      "keywords": ["İŞ PORTFÖY", "IS PORTFOY"]
+    },
+    {
+      "label": "Garanti Portföy",
+      "type": "YAT",
+      "keywords": ["GARANTİ PORTFÖY", "GARANTI PORTFOY"]
+    },
+    {
+      "label": "Yapı Kredi Portföy",
+      "type": "YAT",
+      "keywords": ["YAPI KREDİ PORTFÖY", "YAPI KREDI PORTFOY"]
+    },
+    {
+      "label": "Allianz BES",
+      "type": "EMK",
+      "keywords": ["ALLİANZ YAŞAM", "ALLIANZ YAŞAM", "ALLIANZ YASAM", "ALLİANZ"]
+    }
+  ],
+  "extra_codes": [
+    {"code": "TI1", "type": "YAT", "group": "İş Portföy"},
+    {"code": "TIV", "type": "YAT", "group": "İş Portföy"},
+    {"code": "TTA", "type": "YAT", "group": "İş Portföy"},
+    {"code": "TTE", "type": "YAT", "group": "İş Portföy"},
+    {"code": "AZL", "type": "EMK", "group": "Allianz BES"}
+  ],
+  "start_month": "2023-12"
+}
