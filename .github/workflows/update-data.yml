@@ -2,16 +2,20 @@ name: TCMB EVDS3 Veri Güncelleme
 
 on:
   schedule:
-    # TÜİK her ayın 3'ünde saat 10:00'da (07:00 UTC) açıklar.
-    # Hafta sonu kaymalarına karşı ayın 3, 4, 5, 6. günleri 07:30 ve 11:00 UTC'de kontrol eder.
+    # Ayın 3, 4, 5, 6. günleri 10:30, 14:00 ve 18:00 TR saatlerinde EVDS3'ü kontrol eder
     - cron: '30 7 3-6 * *'
     - cron: '0 11 3-6 * *'
-    # Aylık ortalama döviz kurları için her Pazartesi 09:00 UTC
+    - cron: '0 15 3-6 * *'
+    # Aylık ortalama döviz kurları için her Pazartesi 12:00 TR
     - cron: '0 9 * * 1'
-  workflow_dispatch: # GitHub Actions ekranından tek tıkla manuel tetikleme
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: repo-data-write
+  cancel-in-progress: false
 
 jobs:
   update-evds-data:
@@ -19,6 +23,8 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Python kur
         uses: actions/setup-python@v5
@@ -40,5 +46,6 @@ jobs:
           else
             LATEST=$(python -c "import json; print(json.load(open('data.json'))['latest_month'])")
             git commit -m "data: TCMB EVDS3 güncellemesi ($LATEST)"
+            git pull --rebase origin main
             git push
           fi
