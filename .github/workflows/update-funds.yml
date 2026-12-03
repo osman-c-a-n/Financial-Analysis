@@ -2,12 +2,16 @@ name: TEFAS & BEFAS Fon Veri Güncelleme (v2)
 
 on:
   schedule:
-    # İş günleri Türkiye saati ile 19:15'te (16:15 UTC) fon fiyatlarını günceller
+    # İş günleri 19:15 TR saatinde fon fiyatlarını günceller
     - cron: '15 16 * * 1-5'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: repo-data-write
+  cancel-in-progress: false
 
 jobs:
   update-tefas-funds:
@@ -15,6 +19,8 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Python kur
         uses: actions/setup-python@v5
@@ -22,7 +28,7 @@ jobs:
           python-version: '3.12'
 
       - name: Bağımlılıkları kur
-        run: pip install --quiet curl-cffi requests
+        run: pip install --quiet requests
 
       - name: TEFAS & BEFAS fon verilerini çek
         run: python scripts/fetch_funds.py
@@ -37,5 +43,6 @@ jobs:
           else
             COUNT=$(python -c "import json; print(json.load(open('v2/funds_data.json'))['fund_count'])")
             git commit -m "data(v2): TEFAS/BEFAS fon güncellemesi ($COUNT fon)"
+            git pull --rebase origin main
             git push
           fi
