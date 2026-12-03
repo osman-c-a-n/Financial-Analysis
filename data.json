@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "TCMB EVDS3 Canlı Senkronizasyon (TP.TUKFIY2025.GENEL + TP.FG.J0 + FX)",
-  "updated_at": "2026-12-01T01:01:12+03:00",
-  "latest_month": "2026-10",
+  "updated_at": "2026-12-03T14:37:10+03:00",
+  "latest_month": "2026-11",
   "months": [
     {
       "code": "2024-01",
@@ -241,6 +241,13 @@
       "rate": 2.58,
       "usd": 49.4,
       "eur": 55.4129
+    },
+    {
+      "code": "2026-11",
+      "label": "11-2026 (Kasım)",
+      "rate": 1.11,
+      "usd": 50.3143,
+      "eur": 55.7461
     }
   ]
 }
